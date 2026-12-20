@@ -1000,8 +1000,8 @@ Developed as an academic project for the **Computer Architecture** course.
 **Project:** Cache Memory Simulator
 
 **Contributors:**
-- Student 1: Add your name here.
-- Student 2: Add your teammate's name here.
+- Student 1: shiplu Saha.
+
 
 ---
 
