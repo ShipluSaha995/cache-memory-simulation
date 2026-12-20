@@ -18,6 +18,10 @@
     --shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
 }
 
+.server-status.offline {
+    border-color: rgba(255, 100, 124, 0.5);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -110,6 +114,13 @@ textarea {
     text-decoration: none;
     color: #9aacc5;
     transition: 0.2s;
+}
+
+button,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
 }
 
 .nav-item:hover,
@@ -521,35 +532,53 @@ footer {
 
 @media (max-width: 700px) {
     .sidebar {
-        width: 65px;
-        min-width: 65px;
-        padding: 18px 8px;
+        width: 100%;
+        min-width: 100%;
+        height: 58px;
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        z-index: 50;
+        padding: 6px 8px;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
+        background: rgba(13, 23, 39, 0.98);
+        backdrop-filter: blur(12px);
     }
 
     .brand {
-        justify-content: center;
-        margin-bottom: 35px;
+        display: none;
     }
 
     .brand > div:last-child,
     .nav-label,
-    .nav-item:not(.active),
-    .sidebar-bottom span {
+    .sidebar-bottom {
         display: none;
     }
 
     .nav-item {
         text-align: center;
-        padding: 11px 3px;
-        font-size: 11px;
+        width: 16%;
+        min-width: 44px;
+        margin: 0;
+        padding: 7px 2px;
+        font-size: 9px;
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .sidebar-bottom {
-        justify-content: center;
+    .nav-item:nth-of-type(n+5) {
+        display: none;
     }
 
     .main-content {
-        padding: 20px 13px;
+        padding: 20px 13px 82px;
+        margin-bottom: 0;
     }
 
     .topbar {
@@ -801,6 +830,33 @@ footer {
 }
 
 @media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .stat-card strong {
+        font-size: 20px;
+    }
+
+    .server-status {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .topbar h1 {
+        font-size: 24px;
+    }
+
+    .simulation-actions {
+        align-items: stretch;
+    }
+
+    .simulation-actions button,
+    .section-heading > button {
+        min-height: 44px;
+    }
+
     #addressDetails {
         grid-template-columns: 1fr;
     }

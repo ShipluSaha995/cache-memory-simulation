@@ -3,6 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router
@@ -26,10 +27,7 @@ app.include_router(router)
 
 @app.get("/")
 def home():
-    return {
-        "message": "Cache Memory Simulator API",
-        "status": "running"
-    }
+    return RedirectResponse(url="/ui/", status_code=307)
 
 
 @app.get("/health")

@@ -1,5 +1,6 @@
 
 from fastapi import APIRouter, HTTPException
+from uuid import uuid4
 
 from app.core.simulator import Simulator
 from app.models.schemas import (
@@ -26,7 +27,7 @@ def create_simulation(config: SimulationConfig):
             memory_penalty=config.memory_penalty
         )
 
-        session_id = str(len(simulations) + 1)
+        session_id = str(uuid4())
         simulations[session_id] = simulator
 
         return {

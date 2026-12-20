@@ -32,6 +32,41 @@ function showMessage(id, message, type = "") {
     element.className = `message ${type}`;
 }
 
+function setLoading(buttonId, loading, label) {
+    const button = $(buttonId);
+    if (!button) return;
+
+    if (loading) {
+        button.dataset.originalText = button.textContent;
+        button.textContent = label;
+        button.disabled = true;
+    } else {
+        button.textContent =
+            button.dataset.originalText || button.textContent;
+        button.disabled = false;
+    }
+}
+
+async function checkBackend() {
+    const text = $("serverStatusText");
+    const status = $("serverStatus");
+
+    try {
+        const response = await fetch("/health");
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "healthy") {
+            throw new Error("Backend unavailable");
+        }
+
+        if (text) text.textContent = "Backend connected";
+        status?.classList.remove("offline");
+    } catch {
+        if (text) text.textContent = "Backend unavailable";
+        status?.classList.add("offline");
+    }
+}
+
 function getConfiguration() {
     return {
         cache_size: Number($("cacheSize").value),
@@ -113,6 +148,17 @@ function renderTrace(trace = []) {
     const body = $("traceBody");
 
     body.replaceChildren();
+
+    if (!trace.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.className = "empty-state";
+        cell.textContent = "Run a simulation to see access results.";
+        row.appendChild(cell);
+        body.appendChild(row);
+        return;
+    }
 
     trace.forEach((item) => {
         const row = document.createElement("tr");
@@ -374,6 +420,7 @@ function renderCacheState(cacheState = []) {
 }
 
 async function createSimulation() {
+    setLoading("createBtn", true, "Creating...");
     try {
         const config = getConfiguration();
 
@@ -401,6 +448,8 @@ async function createSimulation() {
         );
     } catch (error) {
         showMessage("configMessage", error.message, "error");
+    } finally {
+        setLoading("createBtn", false);
     }
 }
 
@@ -415,6 +464,7 @@ async function runSimulation() {
     }
 
     try {
+        setLoading("runBtn", true, "Running...");
         const raw = $("addresses").value.trim();
 
         if (!raw) {
@@ -471,6 +521,8 @@ async function runSimulation() {
             error.message,
             "error"
         );
+    } finally {
+        setLoading("runBtn", false);
     }
 }
 
@@ -485,6 +537,7 @@ async function resetSimulation() {
     }
 
     try {
+        setLoading("resetBtn", true, "Resetting...");
         await apiRequest(
             `${API}/simulation/${sessionId}/reset`,
             { method: "POST" }
@@ -506,6 +559,8 @@ async function resetSimulation() {
             error.message,
             "error"
         );
+    } finally {
+        setLoading("resetBtn", false);
     }
 }
 
@@ -514,6 +569,7 @@ function clearAddresses() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    checkBackend();
     $("createBtn")?.addEventListener("click", createSimulation);
     $("runBtn")?.addEventListener("click", runSimulation);
     $("resetBtn")?.addEventListener("click", resetSimulation);

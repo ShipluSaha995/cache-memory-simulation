@@ -21,11 +21,24 @@ class Cache:
         replacement_policy="LRU",
         name="L1"
     ):
+        if (
+            not isinstance(cache_size, int)
+            or isinstance(cache_size, bool)
+            or not isinstance(block_size, int)
+            or isinstance(block_size, bool)
+            or not isinstance(associativity, int)
+            or isinstance(associativity, bool)
+        ):
+            raise ValueError("Cache dimensions and associativity must be integers.")
+
         if cache_size <= 0 or block_size <= 0:
             raise ValueError("Cache dimensions must be positive.")
 
-        if replacement_policy.upper() not in ("LRU", "FIFO"):
-            raise ValueError("Policy must be LRU or FIFO.")
+        if (
+            not isinstance(replacement_policy, str)
+            or replacement_policy.upper() not in ("LRU", "FIFO", "LIFO")
+        ):
+            raise ValueError("Policy must be LRU, FIFO, or LIFO.")
 
         self.cache_size = cache_size
         self.block_size = block_size
@@ -35,6 +48,9 @@ class Cache:
 
         self.total_lines = cache_size // block_size
 
+        if self.total_lines == 0:
+            raise ValueError("Cache size must be at least one block.")
+
         if cache_size % block_size != 0:
             raise ValueError("Cache size must be divisible by block size.")
 
@@ -42,6 +58,14 @@ class Cache:
             raise ValueError("Invalid associativity.")
 
         self.number_of_sets = self.total_lines // associativity
+
+        if (
+            block_size & (block_size - 1)
+            or self.number_of_sets & (self.number_of_sets - 1)
+        ):
+            raise ValueError(
+                "Block size and number of sets must be powers of two."
+            )
 
         self.sets = [
             [CacheLine() for _ in range(associativity)]
@@ -96,8 +120,10 @@ class Cache:
         if target is None:
             if self.replacement_policy == "LRU":
                 target = min(cache_set, key=lambda line: line.last_used)
-            else:
+            elif self.replacement_policy == "FIFO":
                 target = min(cache_set, key=lambda line: line.inserted_at)
+            else:
+                target = max(cache_set, key=lambda line: line.inserted_at)
 
             evicted_block = target.block_number
 

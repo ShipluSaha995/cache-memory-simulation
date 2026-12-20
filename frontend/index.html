@@ -42,9 +42,9 @@
                 <h1>Cache Memory Simulator</h1>
                 <p>Explore cache behavior and analyze memory performance.</p>
             </div>
-            <div class="server-status">
+            <div class="server-status" id="serverStatus" role="status" aria-live="polite">
                 <span class="status-dot"></span>
-                Backend connected
+                <span id="serverStatusText">Checking backend...</span>
             </div>
         </header>
 
@@ -88,6 +88,7 @@
                     <select id="replacementPolicy">
                         <option value="LRU">LRU</option>
                         <option value="FIFO">FIFO</option>
+                        <option value="LIFO">LIFO</option>
                     </select>
                 </div>
 
