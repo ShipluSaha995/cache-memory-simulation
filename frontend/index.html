@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cache Memory Simulator</title>
+    <link rel="stylesheet" href="/ui/css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <div>
+                <h2>CacheLab</h2>
+                <small>Memory Simulator</small>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <a class="nav-item active" href="#dashboard">▦ Dashboard</a>
+        <a class="nav-item" href="#configuration">⚙ Configuration</a>
+        <a class="nav-item" href="#simulation">▶ Simulation</a>
+        <a class="nav-item" href="#trace">▤ Access Trace</a>
+        <a class="nav-item" href="#decomposition">▥ Address Decomposition</a>
+        <a class="nav-item" href="#cacheState">▣ Cache State</a>
+
+        <div class="sidebar-bottom">
+            <div class="status-dot"></div>
+            <span>Simulator interface</span>
+        </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">COMPUTER ARCHITECTURE PROJECT</div>
+                <h1>Cache Memory Simulator</h1>
+                <p>Explore cache behavior and analyze memory performance.</p>
+            </div>
+            <div class="server-status">
+                <span class="status-dot"></span>
+                Backend connected
+            </div>
+        </header>
+
+        <!-- CONFIGURATION -->
+
+        <section class="section" id="configuration">
+            <div class="section-heading">
+                <div>
+                    <h2>Cache Configuration</h2>
+                    <p>Configure your cache architecture.</p>
+                </div>
+                <button id="createBtn" class="primary-btn">
+                    Create Simulation ↗
+                </button>
+            </div>
+
+            <div class="config-grid">
+
+                <div class="field">
+                    <label>Cache Size (Bytes)</label>
+                    <input type="number" id="cacheSize" value="128" min="1">
+                </div>
+
+                <div class="field">
+                    <label>Block Size (Bytes)</label>
+                    <input type="number" id="blockSize" value="16" min="1">
+                </div>
+
+                <div class="field">
+                    <label>Associativity</label>
+                    <select id="associativity">
+                        <option value="1">Direct Mapped (1-way)</option>
+                        <option value="2" selected>2-way Set Associative</option>
+                        <option value="4">4-way Set Associative</option>
+                        <option value="8">8-way Set Associative</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Replacement Policy</label>
+                    <select id="replacementPolicy">
+                        <option value="LRU">LRU</option>
+                        <option value="FIFO">FIFO</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Cache Hit Time (Cycles)</label>
+                    <input type="number" id="hitTime" value="1" min="0.01" step="0.1">
+                </div>
+
+                <div class="field">
+                    <label>Memory Penalty (Cycles)</label>
+                    <input type="number" id="memoryPenalty" value="100" min="0.01" step="0.1">
+                </div>
+
+            </div>
+
+            <div id="configMessage" class="message"></div>
+        </section>
+
+        <!-- SIMULATION -->
+
+        <section class="section" id="simulation">
+            <div class="section-heading">
+                <div>
+                    <h2>Memory Access Simulation</h2>
+                    <p>Enter memory addresses to simulate cache accesses.</p>
+                </div>
+                <button id="resetBtn" class="secondary-btn">↻ Reset</button>
+            </div>
+
+            <div class="simulation-panel">
+                <label for="addresses">Memory Addresses</label>
+
+                <textarea id="addresses" rows="3">0, 16, 0, 32, 16, 48</textarea>
+
+                <div class="input-hint">
+                    Enter decimal addresses separated by commas.
+                </div>
+
+                <div class="simulation-actions">
+                    <button id="runBtn" class="primary-btn">
+                        ▶ Run Simulation
+                    </button>
+                    <button id="clearBtn" class="secondary-btn">
+                        Clear
+                    </button>
+                </div>
+
+                <div id="simulationMessage" class="message"></div>
+            </div>
+        </section>
+
+        <!-- PERFORMANCE -->
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>Performance Overview</h2>
+                    <p>Live results from your cache simulation.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Accesses</span>
+                    <strong id="totalAccesses">0</strong>
+                    <small>Memory requests</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Cache Hits</span>
+                    <strong id="cacheHits" class="green">0</strong>
+                    <small>Successful lookups</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Cache Misses</span>
+                    <strong id="cacheMisses" class="red">0</strong>
+                    <small>Unsuccessful lookups</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Hit Ratio</span>
+                    <strong id="hitRatio">0%</strong>
+                    <small>Cache efficiency</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Miss Ratio</span>
+                    <strong id="missRatio">0%</strong>
+                    <small>Miss frequency</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>AMAT</span>
+                    <strong id="amat">0</strong>
+                    <small>Average access time (cycles)</small>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ACCESS TRACE -->
+
+        <section class="section" id="trace">
+            <div class="section-heading">
+                <div>
+                    <h2>Memory Access Trace</h2>
+                    <p>Detailed results for every memory request.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Address</th>
+                            <th>Result</th>
+                            <th>Set Index</th>
+                            <th>Evicted Block</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="traceBody">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                Run a simulation to see access results.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- NEW: ADDRESS DECOMPOSITION -->
+
+        <section class="section" id="decomposition">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Binary Address Decomposition</h2>
+                    <p>
+                        Understand how memory addresses are divided into
+                        Tag, Index and Block Offset.
+                    </p>
+                </div>
+            </div>
+
+            <div id="addressDetails" class="address-details">
+                <div class="empty-state">
+                    Run a simulation to visualize address decomposition.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- CACHE STATE -->
+
+        <section class="section" id="cacheState">
+            <div class="section-heading">
+                <div>
+                    <h2>Cache Memory State</h2>
+                    <p>Current contents of your cache.</p>
+                </div>
+            </div>
+
+            <div id="cacheStateContent" class="cache-state">
+                <div class="empty-state">
+                    Create a simulation to view cache memory.
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            CacheLab — Computer Architecture Project
+        </footer>
+
+    </main>
+</div>
+
+<script src="/ui/js/app.js"></script>
+
+</body>
+</html>
